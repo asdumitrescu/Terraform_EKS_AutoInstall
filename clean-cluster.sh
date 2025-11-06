@@ -1,7 +1,5 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
 
-# Timeout settings
 TIMEOUT_SECONDS=300
 WAIT_SECONDS=10
 
@@ -9,6 +7,17 @@ WAIT_SECONDS=10
 if [ -f "config/.env" ]; then
     source config/.env
 fi
+
+REQUIRED_CMDS=(aws kubectl helm jq)
+for cmd in "${REQUIRED_CMDS[@]}"; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        echo "Missing required command: $cmd" >&2
+        exit 1
+    fi
+done
+
+EKS_CLUSTER_NAME=${EKS_CLUSTER_NAME:-${CLUSTER_NAME:-${TF_VAR_cluster_name:-terraform-eks-demo}}}
+AWS_REGION=${AWS_REGION:-${TF_VAR_aws_region:-us-east-1}}
 
 # Colors for output
 RED='\033[0;31m'
@@ -193,7 +202,6 @@ main() {
     sleep 10
     
     cleanup_aws_iam
-    aws iam detach-role-policy --role-name terraform-eks-demo-preview-manager --policy-arn arn:aws:iam::992382595781:policy/terraform-eks-demo-alb-controller-policy
     log "Cleanup completed successfully!"
     log "You can now proceed with 'terraform destroy'"
 }
