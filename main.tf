@@ -58,9 +58,9 @@ module "eks_node_group" {
   node_group_name    = "${var.cluster_name}-node-group"
   node_iam_role_name = "${var.cluster_name}-node-role"
   private_subnet_ids = module.vpc.private_subnet_ids
-  desired_capacity   = 1
-  max_capacity       = 1
-  min_capacity       = 1
+  desired_capacity   = var.desired_capacity
+  max_capacity       = var.max_capacity
+  min_capacity       = var.min_capacity
   tags               = var.tags
 }
 
